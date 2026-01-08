@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+requests
+python-dotenv
+mcp
+streamlit
+httpx
+openai
+neo4j

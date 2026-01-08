@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+reproduce_log*.txt
+server_log*.txt
+test_result.txt
+reproduce_result.txt
+
+# Temporary files
+*.tmp
+*.bak
+mcp_dir.txt
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Documentation (optional - remove if you want docs in container)
+README.md
+PROJECT_STRUCTURE.md
+
+# Test files (optional - remove if you want tests in container)
+test_*.py
+reproduce_*.py
+debug_*.py
+inspect_*.py
+dump_*.py
+find_*.py

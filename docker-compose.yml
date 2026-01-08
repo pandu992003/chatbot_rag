@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  # Backend MCP Server
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: weather-bot-server
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - OPENWEATHER_BASE_URL=${OPENWEATHER_BASE_URL}
+      - FIRECRAWL_API_KEY=${FIRECRAWL_API_KEY}
+      - RAGIE_API_KEY=${RAGIE_API_KEY}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - NEO4J_URI=${NEO4J_URI}
+      - NEO4J_USER=${NEO4J_USER}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - weather-bot-network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  # Frontend Streamlit Client
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: weather-bot-client
+    ports:
+      - "8501:8501"
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - SERVER_URL=http://server:8000/mcp/sse
+    env_file:
+      - .env
+    depends_on:
+      server:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - weather-bot-network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import requests; requests.get('http://localhost:8501/_stcore/health')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Neo4j Database
+  neo4j:
+    image: neo4j:latest
+    container_name: weather-bot-neo4j
+    ports:
+      - "7474:7474" # HTTP
+      - "7687:7687" # Bolt
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER}/${NEO4J_PASSWORD}
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    networks:
+      - weather-bot-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD-SHELL", "cypher-shell -u neo4j -p ${NEO4J_PASSWORD} 'RETURN 1'" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  neo4j-data:
+  neo4j-logs:
+
+
+networks:
+  weather-bot-network:
+    driver: bridge
+
+# Optional: Add volumes for persistent data
+# volumes:
+#   weather-data:
